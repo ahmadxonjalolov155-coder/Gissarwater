@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>GISSAR Suv &mdash; &quot;ECOLOGICAL LIFE GROUP&quot; MCHJ | Tabiiy tog' ichimlik suvi</title>
+    <meta name="description" content="ECOLOGICAL LIFE GROUP MCHJ &mdash; GISSAR tabiiy tog' ichimlik suvi (5L, 10L, 18.9L) va mexanik pompa. Toshkent bo'ylab tezkor yetkazib berish va onlayn buyurtma.">
+    <meta name="keywords" content="Gissar suv, Gissar water, Ecological Life Group, suv yetkazib berish Toshkent, 18.9L suv, ichimlik suvi buyurtma">
+    <meta property="og:title" content="GISSAR Suv &mdash; Tabiiy tog' ichimlik suvi">
+    <meta property="og:description" content="5L, 10L, 18.9L tabiiy GISSAR suvi va mexanik pompa. Toshkent bo'ylab tezkor yetkazib berish.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://gissarwater.tiiny.site">
+
+    <!-- Google Qidiruv va Xarita uchun JSON-LD Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "LocalBusiness",
+      "name": "ECOLOGICAL LIFE GROUP MCHJ - GISSAR Suv",
+      "description": "Tabiiy tog' ichimlik suvi (5L, 10L, 18.9L) va mexanik pompa yetkazib berish xizmati.",
+      "url": "https://gissarwater.tiiny.site",
+      "telephone": "+998974879977",
+      "openingHours": "Mo-Su 08:00-22:00",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Toshkent",
+        "addressCountry": "UZ"
+      },
+      "priceRange": "6500 - 200000 UZS"
+    }
+    </script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Leaflet CSS & JS (Interaktiv xarita va GPS) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            max-width: 100%;
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background: linear-gradient(180deg, #0b4a5e 0%, #156982 22%, #e6f3f6 55%, #f8fafc 100%);
+            min-height: 100vh;
+        }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .leaflet-container {
+            z-index: 10;
+            border-radius: 1rem;
+        }
+        @media (max-width: 640px) {
+            .mobile-header-safe {
+                padding-left: 44px !important;
+            }
+        }
+        .text-hero-shadow {
+            text-shadow: 0 3px 14px rgba(2, 24, 38, 0.92), 0 1px 3px rgba(0, 0, 0, 0.75);
+        }
+        .bottle-photo-shadow {
+            filter: drop-shadow(0 16px 20px rgba(2, 22, 34, 0.55));
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.85; }
+            70% { transform: scale(1.28); opacity: 0; }
+            100% { transform: scale(1.28); opacity: 0; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased py-1.5 sm:py-6 px-1.5 sm:px-5">
+
+    <!-- EKRAN ICHIDAGI TOAST XABARNOMA -->
+    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm pointer-events-none"></div>
+
+    <!-- ASOSIY VEB-SAYT KONTEYNERI -->
+    <div class="max-w-6xl mx-auto bg-white rounded-2xl sm:rounded-[28px] shadow-2xl overflow-hidden border border-white/80 w-full">
+
+        <!-- ========================================================= -->
+        <!-- 1. TELEFON TEPASIGA KELADIGAN PUSH BILDIRISHNOMA PANELI   -->
+        <!-- ========================================================= -->
+        <div id="push-permission-bar" class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-3 sm:px-6 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-bell text-amber-200 text-xs"></i>
+                </span>
+                <p class="font-semibold truncate text-[11px] sm:text-xs">
+                    Buyurtma holatini telefon ekraningiz tepasida bildirishnoma orqali oling
+                </p>
+            </div>
+            <button type="button" id="btn-enable-push" onclick="requestPhonePushPermission(true)" class="px-3 py-1 rounded-lg bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold text-[11px] shrink-0 shadow-xs transition active:scale-95">
+                Bildirishnomalarni yoqish
+            </button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 2. HEADER & BRENDING (4 TA TOZA MIJOZ MENYUSI)             -->
+        <!-- ========================================================= -->
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-100 px-2.5 sm:px-7 py-2 sm:py-3.5 w-full">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+
+                <!-- 1-QATOR: GISSAR LOGOTIP VA TELEFON / TELEGRAM -->
+                <div class="mobile-header-safe flex items-center justify-between gap-1.5 w-full lg:w-auto min-w-0">
+                    <a href="#top" onclick="switchView('home', 'top')" class="flex items-center gap-1.5 sm:gap-3 min-w-0 shrink">
+                        <div class="w-9 h-9 sm:w-12 sm:h-12 shrink-0 flex items-center justify-center">
+                            <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <radialGradient id="bBlue" cx="35%" cy="35%" r="65%">
+                                        <stop offset="0%" stop-color="#7dd3fc"/>
+                                        <stop offset="60%" stop-color="#0ea5e9"/>
+                                        <stop offset="100%" stop-color="#0369a1"/>
+                                    </radialGradient>
+                                    <linearGradient id="gissarLeaf" x1="45" y1="98" x2="96" y2="52" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#16a34a"/>
+                                        <stop offset="55%" stop-color="#65a30d"/>
+                                        <stop offset="100%" stop-color="#84cc16"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="56" cy="18" r="2.6" fill="url(#bBlue)"/>
+                                <circle cx="51" cy="27" r="3.4" fill="url(#bBlue)"/>
+                                <circle cx="61" cy="29" r="3" fill="#38bdf8"/>
+                                <circle cx="45" cy="38" r="4.5" fill="url(#bBlue)"/>
+                                <circle cx="57" cy="39" r="4.8" fill="#0284c7"/>
+                                <circle cx="67" cy="42" r="3.5" fill="#7dd3fc"/>
+                                <circle cx="39" cy="50" r="5.5" fill="url(#bBlue)"/>
+                                <circle cx="52" cy="52" r="6.2" fill="#0ea5e9"/>
+                                <circle cx="65" cy="53" r="5.2" fill="#38bdf8"/>
+                                <circle cx="75" cy="56" r="3.6" fill="#7dd3fc"/>
+                                <circle cx="35" cy="64" r="6.8" fill="#0284c7"/>
+                                <circle cx="49" cy="67" r="7.4" fill="url(#bBlue)"/>
+                                <circle cx="63" cy="66" r="5.4" fill="#38bdf8"/>
+                                <circle cx="36" cy="79" r="7.2" fill="#0369a1"/>
+                                <circle cx="50" cy="83" r="8.4" fill="url(#bBlue)"/>
+                                <circle cx="44" cy="94" r="5.6" fill="#0284c7"/>
+                                <path d="M43 99C58 107 84 99 94 71C97 62 96 51 96 51C96 51 82 57 72 68C62 80 56 93 43 99Z" fill="url(#gissarLeaf)"/>
+                                <path d="M46 96C63 88 79 74 93 55" stroke="#ecfccb" stroke-width="2.2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="leading-none min-w-0">
+                            <span class="block text-[7px] sm:text-[9.5px] font-extrabold tracking-tight text-slate-500 uppercase truncate">
+                                &quot;ECOLOGICAL LIFE GROUP&quot; MCHJ
+                            </span>
+                            <span class="block text-base sm:text-2xl font-black tracking-tight text-[#0f5c73] mt-0.5">
+                                GISSAR
+                            </span>
+                        </div>
+                    </a>
+
+                    <!-- MOBIL TELEFON VA TELEGRAM -->
+                    <div class="flex lg:hidden flex-col items-end gap-1 shrink-0">
+                        <a href="tel:+998974879977" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 text-slate-900 font-extrabold text-[10px] border border-slate-200 whitespace-nowrap">
+                            <i class="fa-solid fa-phone text-[#0f5c73] text-[9px]"></i>
+                            <span>+998 97 487 99 77</span>
+                        </a>
+                        <a href="https://t.me/gissar_admin" target="_blank" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-bold text-[9.5px] border border-sky-200 whitespace-nowrap">
+                            <i class="fa-brands fa-telegram text-sky-500 text-[10px]"></i>
+                            <span>@gissar_admin</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 2-QATOR: 4 TA ASOSIY MENYU TABI -->
+                <nav class="grid grid-cols-4 lg:flex items-center gap-1 sm:gap-2 w-full lg:w-auto border-t lg:border-t-0 pt-1.5 lg:pt-0 border-slate-100">
+                    <button type="button" id="nav-home" onclick="switchView('home', 'top')" class="nav-link py-1.5 px-1 sm:px-3.5 rounded-lg text-[10.5px] sm:text-sm font-extrabold text-[#0f5c73] bg-sky-50/90 border-b-2 border-[#0f5c73] text-center whitespace-nowrap transition">
+                        Bosh sahifa
+                    </button>
+                    <button type="button" id="nav-catalog" onclick="switchView('home', 'catalog')" class="nav-link py-1.5 px-1 sm:px-3.5 rounded-lg text-[10.5px] sm:text-sm font-semibold text-slate-600 hover:text-[#0f5c73] hover:bg-slate-50 text-center whitespace-nowrap transition">
+                        Katalog
+                    </button>
+                    <button type="button" id="nav-tracking" onclick="switchView('tracking')" class="nav-link relative py-1.5 px-1 sm:px-3.5 rounded-lg text-[10.5px] sm:text-sm font-semibold text-slate-600 hover:text-[#0f5c73] hover:bg-slate-50 text-center whitespace-nowrap transition flex items-center justify-center gap-1">
+                        <span>Buyurtmam</span>
+                        <span id="nav-order-badge" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-600 text-white text-[9px] font-black">1</span>
+                    </button>
+                    <button type="button" id="nav-contact" onclick="switchView('home', 'contact')" class="nav-link py-1.5 px-1 sm:px-3.5 rounded-lg text-[10.5px] sm:text-sm font-semibold text-slate-600 hover:text-[#0f5c73] hover:bg-slate-50 text-center whitespace-nowrap transition">
+                        Aloqa
+                    </button>
+                </nav>
+
+                <!-- DESKTOP ALOQA -->
+                <div class="hidden lg:flex items-center gap-2.5 shrink-0">
+                    <a href="https://t.me/gissar_admin" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-extrabold border border-sky-200 transition">
+                        <i class="fa-brands fa-telegram text-sm"></i>
+                        <span>@gissar_admin</span>
+                    </a>
+                    <a href="tel:+998974879977" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-900 font-extrabold text-sm border border-slate-200 transition">
+                        <i class="fa-solid fa-phone-volume text-[#0f5c73]"></i>
+                        <span>+998 97 487 99 77</span>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- ========================================================= -->
+        <!-- 3. MIJOZ UCHUN BUYURTMA HOLATI ("BUYURTMAM" TRACKER)      -->
+        <!-- ========================================================= -->
+        <section id="view-tracking" class="hidden px-3 sm:px-7 py-5 sm:py-8 bg-slate-50/80 min-h-[70vh]">
+            <div class="max-w-3xl mx-auto space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-[#0f5c73] bg-sky-100/80 px-2.5 py-0.5 rounded-full">Jonli kuzatuv va Push-bildirishnoma</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900 mt-1">Buyurtma holatini kuzatish</h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="sendTestStatusNotification()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-extrabold text-xs border border-amber-200 flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-bell-concierge"></i>
+                            <span>Test bildirishnoma</span>
+                        </button>
+                        <button type="button" onclick="switchView('home', 'catalog')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs border border-slate-200 shadow-2xs flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-plus text-[#0f5c73]"></i>
+                            <span>Yangi buyurtma</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TELEFON BILDIRISHNOMA HOLATI KARTASI -->
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-mobile-screen-button text-base"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-black text-slate-900">Telefon tepasiga keladigan bildirishnomalar</h4>
+                            <p id="push-status-desc" class="text-[11px] text-slate-500 mt-0.5">Kuryer yo'lga chiqqanda va yetib kelganda telefon ekraningiz tepasiga xabar chiqadi.</p>
+                        </div>
+                    </div>
+                    <button type="button" id="btn-tracking-push" onclick="requestPhonePushPermission(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0 transition">
+                        Ruxsat berish
+                    </button>
+                </div>
+
+                <!-- BUYURTMA RAQAMI YOKI TELEFON ORQALI QIDIRISH -->
+                <div class="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-2xs flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="track-search-input" placeholder="Buyurtma raqami (#GS-1042) yoki telefon (+998...)" class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#0f5c73]">
+                    </div>
+                    <button type="button" onclick="searchCustomerOrder()" class="px-5 py-2.5 rounded-xl bg-[#0f5c73] hover:bg-[#0b4658] text-white font-bold text-xs sm:text-sm transition shrink-0">
+                        Tekshirish
+                    </button>
+                </div>
+
+                <!-- FAOL BUYURTMA KARTASI VA 4 BOSQICHLI TIMELINE -->
+                <div id="active-tracking-container"></div>
+
+                <!-- OLDINGI BUYURTMALAR RO'YXATI -->
+                <div id="past-orders-container" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. ASOSIY DO'KON VA BUYURTMA BERISH SAHIFASI              -->
+        <!-- ========================================================= -->
+        <main id="view-home">
+
+            <!-- HERO BANNER: GISSOR TOG' KO'LI VA 3 TA REAL GISSAR IDISHI -->
+            <section id="top" class="relative overflow-hidden bg-[#0a4a60] text-white pt-5 sm:pt-9 pb-5 sm:pb-8 px-2 sm:px-8">
+                <canvas id="hero-mountain-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+                <div class="relative z-10 max-w-4xl mx-auto text-center">
+                    <h1 class="text-base sm:text-3xl md:text-4xl font-black tracking-wide uppercase text-white text-hero-shadow leading-snug px-1">
+                        GISSAR &mdash; TABIATNING BEBAHO TUXFASI!
+                    </h1>
+
+                    <!-- HAQIQIY GISSAR IDISHLARI (5L, 10L, 18.9L / 19L) STUDIYA VIZUALI -->
+                    <div class="mt-4 sm:mt-6 relative flex flex-col items-center justify-center">
+                        <div class="relative max-w-md sm:max-w-xl w-full flex items-end justify-center px-2">
+                            <canvas id="hero-bottles-canvas" class="w-full max-h-52 sm:max-h-72 object-contain bottle-photo-shadow cursor-pointer" onclick="focusProductCard('card-w18')"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KATALOG BO'LIMI (FAQAT 4 TA MAHSULOT: 18.9L, 10L, 5L VA POMPA) -->
+            <section id="catalog" class="px-3 sm:px-7 pt-6 pb-5 bg-slate-50/70">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">Katalog</h2>
+                    <span class="text-[11px] sm:text-xs font-bold text-[#0f5c73] bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
+                        <i class="fa-solid fa-keyboard mr-1"></i> Katak ichiga 100+ tagacha son yozish mumkin
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+
+                    <!-- 1. GISSAR 18.9 L (19 L) -->
+                    <div id="card-w18" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-22 sm:w-26 h-32 sm:h-36 shrink-0 rounded-2xl bg-gradient-to-b from-sky-50/90 to-slate-100/70 border border-sky-100/80 p-1.5 flex items-center justify-center">
+                                <canvas id="crop-bottle-18" width="180" height="260" class="w-full h-full object-contain drop-shadow-sm"></canvas>
+                            </div>
+
+                            <div class="flex-1 space-y-1.5 min-w-0">
+                                <h3 class="text-base sm:text-lg font-black text-slate-900">GISSAR 18.9 L</h3>
+                                <div class="text-xs text-slate-700 font-semibold leading-snug">
+                                    <p>Suv narxi: <strong class="text-slate-900">15 000 so&rsquo;m</strong></p>
+                                    <p>Tara narxi: <strong class="text-slate-900">35 000 so&rsquo;m</strong></p>
+                                    <p class="text-[#0f5c73] font-extrabold">Idish bilan: 50 000 so&rsquo;m</p>
+                                </div>
+
+                                <div class="space-y-1 pt-1 text-[11px] font-bold">
+                                    <label class="flex items-start gap-1.5 cursor-pointer text-slate-800">
+                                        <input type="radio" name="tara_mode" value="no_tara" checked onchange="setTaraMode('no_tara')" class="accent-[#0f5c73] w-3.5 h-3.5 mt-0.5 shrink-0">
+                                        <span>Tara yo&rsquo;q (idish qo&rsquo;shiladi)</span>
+                                    </label>
+                                    <label class="flex items-start gap-1.5 cursor-pointer text-slate-800">
+                                        <input type="radio" name="tara_mode" value="has_tara" onchange="setTaraMode('has_tara')" class="accent-[#0f5c73] w-3.5 h-3.5 mt-0.5 shrink-0">
+                                        <span>Tara bor (almashishga idish bor)</span>
+                                    </label>
+                                </div>
+
+                                <div id="exchange-tara-box" class="hidden pt-1">
+                                    <label class="block text-[10.5px] font-bold text-emerald-800 mb-1">Almashishga bo&rsquo;sh idish soni:</label>
+                                    <div class="flex items-center border border-emerald-300 rounded-lg bg-emerald-50/70 p-0.5">
+                                        <button type="button" onclick="changeExchangeTara(-1)" class="w-7 h-6 rounded-md bg-white text-emerald-800 font-black text-xs">&minus;</button>
+                                        <input type="number" id="qty-exchange-tara" value="2" min="0" max="1000" oninput="onExchangeTaraInput(this.value)" class="w-full text-center font-black text-emerald-950 text-xs bg-transparent focus:outline-none">
+                                        <button type="button" onclick="changeExchangeTara(1)" class="w-7 h-6 rounded-md bg-white text-emerald-800 font-black text-xs">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between border border-slate-200 rounded-xl p-1 bg-slate-50">
+                                <button type="button" onclick="changeQty('w18', -1)" class="w-9 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-black flex items-center justify-center shadow-2xs">&minus;</button>
+                                <input type="number" id="qty-w18" value="2" min="0" max="1000" oninput="onQtyInput('w18', this.value)" onblur="normalizeQty('w18')" class="w-full text-center font-black text-slate-900 text-base bg-transparent focus:outline-none" aria-label="GISSAR 18.9 L soni">
+                                <button type="button" onclick="changeQty('w18', 1)" class="w-9 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-black flex items-center justify-center shadow-2xs">+</button>
+                            </div>
+                            <button type="button" onclick="quickOrderScroll('w18')" class="w-full py-2.5 px-4 rounded-xl bg-[#0f5c73] hover:bg-[#0b4658] text-white font-bold text-xs sm:text-sm transition active:scale-[0.99]">
+                                Buyurtma berish
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 2. GISSAR 10 L -->
+                    <div id="card-w10" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-22 sm:w-26 h-32 sm:h-36 shrink-0 rounded-2xl bg-gradient-to-b from-sky-50/90 to-slate-100/70 border border-sky-100/80 p-1.5 flex items-center justify-center">
+                                <canvas id="crop-bottle-10" width="180" height="260" class="w-full h-full object-contain drop-shadow-sm"></canvas>
+                            </div>
+
+                            <div class="flex-1 space-y-1.5 min-w-0">
+                                <h3 class="text-base sm:text-lg font-black text-slate-900">GISSAR 10 L</h3>
+                                <p class="text-xs text-slate-700 font-semibold">
+                                    Narxi: <strong class="text-slate-900">10 000 so&rsquo;m</strong>
+                                </p>
+                                <p class="text-[11px] text-slate-500">Bir martalik qulay idish &bull; Tara qaytarilmaydi</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between border border-slate-200 rounded-xl p-1 bg-slate-50">
+                                <button type="button" onclick="changeQty('w10', -1)" class="w-9 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-black flex items-center justify-center shadow-2xs">&minus;</button>
+                                <input type="number" id="qty-w10" value="0" min="0" max="1000" oninput="onQtyInput('w10', this.value)" onblur="normalizeQty('w10')" class="w-full text-center font-black text-slate-900 text-base bg-transparent focus:outline-none" aria-label="GISSAR 10 L soni">
+                                <button type="button" onclick="changeQty('w10', 1)" class="w-9 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-black flex items-center justify-center shadow-2xs">+</button>
+                            </div>
+                            <button type="button" onclick="quickOrderScroll('w10')" class="w-full py-2.5 px-4 rounded-xl bg-[#0f5c73] hover:bg-[#0b4658] text-white font-bold text-xs sm:text-sm transition active:scale-[0.99]">
+                                Buyurtma berish
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. GISSAR 5 L -->
+                    <div id="card-w5" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-22 sm:w-26 h-32 sm:h-36 shrink-0 rounded-2xl bg-gradient-to-b from-sky-50/90 to-slate-100/70 border border-sky-100/80 p-1.5 flex items-center justify-center">
+                                <canvas id="crop-bottle-5" width="180" height="260" class="w-full h-full object-contain drop-shadow-sm"></canvas>
+                            </div>
+
+                            <div class="flex-1 space-y-1.5 min-w-0">
+                                <h3 class="text-base sm:text-lg font-black text-slate-900">GISSAR 5 L</h3>
+                                <p class="text-xs text-slate-700 font-semibold">
+                                    Narxi: <strong class="text-slate-900">6 500 so&rsquo;m</strong>
+                                </p>
+                                <p class="text-[11px] text-slate-500">Kundalik ixcham qadoq &bull; Tara qaytarilmaydi</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between border border-slate-200 rounded-xl p-1 bg-slate-50">
+                                <button type="button" onclick="changeQty('w5', -1)" class="w-9 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-black flex items-center justify-center shadow-2xs">&minus;</button>
+                                <input type="number" id="qty-w5" value="0" min="0" max="1000" oninput="onQtyInput('w5', this.value)" onblur="normalizeQty('w5')" class="w-full text-center font-black text-slate-900 text-base bg-transparent focus:outline-none" aria-label="GISSAR 5 L soni">
+                                <button type="button" onclick="changeQty('w5', 1)" class="w-9 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-black flex items-center justify-center shadow-2xs">+</button>
+                            </div>
+                            <button type="button" onclick="quickOrderScroll('w5')" class="w-full py-2.5 px-4 rounded-xl bg-[#0f5c73] hover:bg-[#0b4658] text-white font-bold text-xs sm:text-sm transition active:scale-[0.99]">
+                                Buyurtma berish
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. MEXANIK POMPA (18.9 L UCHUN) -->
+                    <div id="card-pump" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-22 sm:w-26 h-32 sm:h-36 shrink-0 rounded-2xl bg-gradient-to-b from-sky-50/90 to-slate-100/70 border border-sky-100/80 p-1.5 flex items-center justify-center">
+                                <!-- Blue & White Mechanical Water Dispenser Pump SVG -->
+                                <svg viewBox="0 0 140 200" class="w-full h-full object-contain drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+                        </div>
+                    </div>
+
+                    <!-- 4. MEXANIK POMPA (18.9 L UCHUN) -->
+                    <div id="card-pump" class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-20 sm:w-24 shrink-0 flex justify-center">
+                                <!-- Blue & White Mechanical Water Dispenser Pump SVG -->
+                                <svg viewBox="0 0 140 200" class="w-20 sm:w-22 h-28 sm:h-32 drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+                                    <defs>
+                                        <linearGradient id="pumpBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#0369a1"/>
+                                            <stop offset="45%" stop-color="#0ea5e9"/>
+                                            <stop offset="100%" stop-color="#0284c7"/>
+                                        </linearGradient>
+                                        <linearGradient id="pumpWhite" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#e2e8f0"/>
+                                            <stop offset="35%" stop-color="#ffffff"/>
+                                            <stop offset="100%" stop-color="#cbd5e1"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Top press button -->
+                                    <rect x="44" y="12" width="44" height="24" rx="10" fill="url(#pumpBlue)"/>
+                                    <ellipse cx="66" cy="15" rx="16" ry="3" fill="#7dd3fc" opacity="0.6"/>
+                                    <!-- Main pump body -->
+                                    <rect x="34" y="34" width="64" height="48" rx="12" fill="url(#pumpWhite)" stroke="#94a3b8" stroke-width="1.5"/>
+                                    <!-- GISSAR brand stripe on pump -->
+                                    <rect x="40" y="50" width="52" height="14" rx="4" fill="#0f5c73"/>
+                                    <text x="66" y="60" text-anchor="middle" font-size="8.5" font-weight="900" fill="#ffffff" letter-spacing="0.5">GISSAR</text>
+                                    <!-- Spout nozzle -->
+                                    <path d="M98 46 H118 C123 46, 126 50, 126 55 V68" stroke="url(#pumpBlue)" stroke-width="8" stroke-linecap="round" fill="none"/>
+                                    <rect x="120" y="64" width="12" height="8" rx="2" fill="#1e3a8a"/>
+                                    <!-- Water drop under nozzle -->
+                                    <path d="M126 78 C126 78, 121 85, 121 88 C121 91, 123.2 93, 126 93 C128.8 93, 131 91, 131 88 C131 85, 126 78, 126 78 Z" fill="#38bdf8"/>
+                                    <!-- Locking collar ring for 18.9L neck -->
+                                    <rect x="38" y="82" width="56" height="16" rx="5" fill="url(#pumpBlue)"/>
+                                    <line x1="42" y1="88" x2="90" y2="88" stroke="#bae6fd" stroke-width="1.2" opacity="0.6"/>
+                                    <!-- Dip tube -->
+                                    <rect x="61" y="98" width="10" height="88" rx="3" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.4"/>
+                                    <line x1="64" y1="102" x2="64" y2="182" stroke="#ffffff" stroke-width="2" opacity="0.8"/>
+                                </svg>
+                            </div>
+
+                            <div class="flex-1 space-y-1.5 min-w-0">
+                                <h3 class="text-base sm:text-lg font-black text-slate-900">Mexanik Pompa (18.9 L uchun)</h3>
+                                <p class="text-xs text-slate-700 font-semibold">
+                                    Narxi: <strong class="text-slate-900">45 000 so&rsquo;m</strong>
+                                </p>
+                                <p class="text-[11px] text-slate-500">18.9 L kapsula uchun qulay suv nasosi</p>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between border border-slate-200 rounded-xl p-1 bg-slate-50">
+                                <button type="button" onclick="changeQty('pump', -1)" class="w-9 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-black flex items-center justify-center shadow-2xs">&minus;</button>
+                                <input type="number" id="qty-pump" value="0" min="0" max="1000" oninput="onQtyInput('pump', this.value)" onblur="normalizeQty('pump')" class="w-full text-center font-black text-slate-900 text-base bg-transparent focus:outline-none" aria-label="Mexanik pompa soni">
+                                <button type="button" onclick="changeQty('pump', 1)" class="w-9 h-8 rounded-lg bg-white hover:bg-slate-100 text-slate-700 font-black flex items-center justify-center shadow-2xs">+</button>
+                            </div>
+                            <button type="button" onclick="quickOrderScroll('pump')" class="w-full py-2.5 px-4 rounded-xl bg-[#0f5c73] hover:bg-[#0b4658] text-white font-bold text-xs sm:text-sm transition active:scale-[0.99]">
+                                Buyurtma berish
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LOKATSIYA, YETKAZISH TARIFI VA TO'LOV BO'LIMI -->
+            <section id="checkout-section" class="px-3.5 sm:px-7 py-5 sm:py-6 bg-slate-50/70 border-t border-slate-100">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                    <!-- CHAP USTUN: XARITA VA MANZIL -->
+                    <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-red-500"></i>
+                                <span>Yetkazib berish manzilini xaritadan belgilang</span>
+                            </span>
+                            <button type="button" onclick="detectGPS()" class="px-3 py-1.5 rounded-xl bg-[#0f5c73] hover:bg-[#0b4658] text-white text-xs font-bold flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-location-crosshairs"></i>
+                                <span>GPS lokatsiyani aniqlash</span>
+                            </button>
+                        </div>
+
+                        <div class="relative rounded-2xl overflow-hidden border border-slate-200">
+                            <div id="client-map" class="w-full h-64 sm:h-80 bg-slate-100"></div>
+                            <div class="absolute top-2.5 left-11 right-2.5 z-20 pointer-events-none">
+                                <div class="inline-block max-w-full truncate bg-white/95 backdrop-blur-xs px-3 py-1 rounded-lg shadow-sm border border-slate-200 text-[11px] font-bold text-slate-800">
+                                    <span id="map-pin-label">Toshkent shahri &bull; 41.31110, 69.27970</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Telefon raqamingiz *</label>
+                                <input type="tel" id="input-phone" placeholder="+998 90 123 45 67" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0f5c73]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Ismingiz</label>
+                                <input type="text" id="input-name" placeholder="Ismingizni yozing" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0f5c73]">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Tuman va aniq manzil (kvartira, pod'ezd, qavat)</label>
+                                <input type="text" id="input-address" placeholder="Masalan: Yunusobod 4-mavze, 12-uy, 2-pod'ezd, 10-xonadon" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0f5c73]">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Kuryer uchun izoh (ixtiyoriy)</label>
+                                <input type="text" id="input-comment" placeholder="Masalan: Domofon kodi 45, darvoza oldida kutib olaman" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0f5c73]">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- O'NG USTUN: TARIFLAR, TO'LOV VA BUYURTMA HISOBI -->
+                    <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-4">
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">Yetkazib berish va to'lov</h3>
+
+                        <div class="space-y-2">
+                            <span class="block text-xs font-bold text-slate-600">Yetkazib berish tarifini tanlang:</span>
+                            <label onclick="setTariff('standard')" id="lbl-tariff-standard" class="flex items-center justify-between gap-2 p-3 rounded-xl border-2 border-[#0f5c73] bg-sky-50/40 cursor-pointer transition">
+                                <div class="flex items-start gap-2 min-w-0">
+                                    <input type="radio" name="delivery_tariff" checked class="mt-0.5 accent-[#0f5c73] shrink-0">
+                                    <div class="min-w-0">
+                                        <span class="block text-[11px] font-black text-slate-900 uppercase">ODDIY TARIF</span>
+                                        <span class="block text-xs font-bold text-slate-700 truncate">70 T 351 KA LABO</span>
+                                        <span class="block text-[10px] text-slate-500">50 000 so'mdan yuqori buyurtmada bepul</span>
+                                    </div>
+                                </div>
+                                <span id="badge-std-fee" class="text-[11px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200 shrink-0">BEPUL</span>
+                            </label>
+
+                            <label onclick="setTariff('premium')" id="lbl-tariff-premium" class="flex items-center justify-between gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white cursor-pointer transition">
+                                <div class="flex items-start gap-2 min-w-0">
+                                    <input type="radio" name="delivery_tariff" class="mt-0.5 accent-[#0f5c73] shrink-0">
+                                    <div class="min-w-0">
+                                        <span class="block text-[11px] font-black text-slate-900 uppercase">VIP TEZKOR TARIF</span>
+                                        <span class="block text-xs font-bold text-slate-700 truncate">70 S 353 SA QORA MALIBU</span>
+                                    </div>
+                                </div>
+                                <span class="text-[11px] font-black text-slate-900 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200 shrink-0">+200 000 so'm</span>
+                            </label>
+                        </div>
+
+                        <div class="space-y-2">
+                            <span class="block text-xs font-bold text-slate-600">To'lov turini tanlang:</span>
+                            <div class="grid grid-cols-4 gap-1.5 sm:gap-2">
+                                <button type="button" onclick="selectPay('Click')" id="btn-pay-Click" class="pay-btn py-2 px-1.5 rounded-xl border-2 border-[#0f5c73] bg-sky-50/70 flex items-center justify-center transition">
+                                    <span class="font-black text-xs sm:text-sm text-[#0073FF]">click</span>
+                                </button>
+                                <button type="button" onclick="selectPay('Payme')" id="btn-pay-Payme" class="pay-btn py-2 px-1.5 rounded-xl border-2 border-slate-200 bg-white flex items-center justify-center transition">
+                                    <span class="font-black text-xs sm:text-sm text-[#00CCCC]">payme</span>
+                                </button>
+                                <button type="button" onclick="selectPay('Uzum')" id="btn-pay-Uzum" class="pay-btn py-2 px-1.5 rounded-xl border-2 border-slate-200 bg-white flex items-center justify-center transition">
+                                    <span class="font-black text-xs sm:text-sm text-[#7000FF]">uzum</span>
+                                </button>
+                                <button type="button" onclick="selectPay('Naqd')" id="btn-pay-Naqd" class="pay-btn py-2 px-1.5 rounded-xl border-2 border-slate-200 bg-white flex items-center justify-center transition">
+                                    <span class="font-bold text-[10.5px] sm:text-xs text-slate-700">Naqd</span>
+                                </button>
+                            </div>
+
+                            <div id="card-transfer-panel" class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <span class="block text-[10px] font-bold uppercase text-slate-400">Click karta raqami:</span>
+                                    <span class="font-mono font-black text-xs sm:text-sm text-slate-900 tracking-wide">4073 4200 6479 9756</span>
+                                </div>
+                                <button type="button" id="btn-copy-card" onclick="copyCard()" class="px-3 py-1.5 rounded-xl bg-[#0f5c73] hover:bg-[#0b4658] text-white font-bold text-xs shrink-0 transition active:scale-95">
+                                    Nusxalash
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-100 space-y-1.5 text-xs">
+                            <div id="summary-lines" class="space-y-1 text-slate-600 font-medium"></div>
+                            <div class="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
+                                <span class="text-sm font-extrabold text-slate-800 shrink-0">JAMI SUMMA:</span>
+                                <span id="grand-total-display" class="text-base sm:text-xl font-black text-[#0f5c73] text-right">100 000 so'm</span>
+                            </div>
+                        </div>
+
+                        <button type="button" id="btn-submit-order" onclick="placeCustomerOrder()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>Buyurtmani tasdiqlash</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- 5. FOOTER ("ALOQA")                                       -->
+        <!-- ========================================================= -->
+        <footer id="contact" class="bg-slate-900 text-slate-300 px-4 sm:px-7 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-white/10 p-1.5 flex items-center justify-center shrink-0">
+                    <svg viewBox="0 0 120 120" class="w-full h-full" fill="none">
+                        <circle cx="52" cy="52" r="22" fill="#38bdf8"/>
+                        <path d="M43 99C58 107 84 99 94 71C97 62 96 51 96 51C96 51 82 57 72 68C62 80 56 93 43 99Z" fill="#4ade80"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-black text-white text-sm">&quot;ECOLOGICAL LIFE GROUP&quot; MCHJ &mdash; GISSAR</p>
+                    <p class="text-slate-400 mt-0.5">Tabiiy tog' ichimlik suvi &bull; Ish vaqti: 08:00 - 22:00 (Har kuni)</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 font-bold">
+                <a href="tel:+998974879977" class="text-white hover:text-sky-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-phone text-emerald-400"></i> +998 97 487 99 77
+                </a>
+                <a href="https://t.me/gissar_admin" target="_blank" class="text-white hover:text-sky-300 flex items-center gap-1.5">
+                    <i class="fa-brands fa-telegram text-sky-400"></i> @gissar_admin
+                </a>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- JAVASCRIPT: PUSH NOTIFICATIONS, REAL BOTTLES & TELEGRAM   -->
+    <!-- ========================================================= -->
+    <script>
+        const TELEGRAM_BOT_TOKEN = "9215100480:AAGVL6JmynrVxUtrsyOp2K-DTYSQHVE2j1o";
+        const TELEGRAM_CHAT_ID = "-1005626359259";
+        const STORAGE_KEY = "gissar_customer_orders_v4";
+
+        const PRICES = {
+            w18: 15000,
+            tara: 35000,
+            w10: 10000,
+            w5: 6500,
+            pump: 45000
+        };
+
+        let state = {
+            qty: { w18: 2, w10: 0, w5: 0, pump: 0 },
+            taraMode: 'no_tara',
+            exchangeTaraQty: 2,
+            tariff: 'standard',
+            payMethod: 'Click',
+            coords: { lat: 41.31110, lng: 69.27970 },
+            orders: [],
+            activeOrderId: null
+        };
+
+        let clientMap = null;
+        let clientMarker = null;
+        let swRegistration = null;
+        let statusPollTimer = null;
+
+        function fmt(n) {
+            return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+        }
+
+        function toast(msg) {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = "pointer-events-auto bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 border border-slate-700";
+            el.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i><span>' + msg + '</span>';
+            box.appendChild(el);
+            setTimeout(function() { el.remove(); }, 3500);
+        }
+
+        /* =============================================================
+           1. PHONE STATUS-BAR PUSH NOTIFICATIONS (WEB NOTIFICATION + SW)
+           ============================================================= */
+        function playChimeAndVibrate() {
+            try {
+                if (navigator.vibrate) {
+                    navigator.vibrate([200, 100, 200]);
+                }
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) {
+                    const ctx = new AudioCtx();
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.16);
+                    gain.gain.setValueAtTime(0.14, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.36);
+                }
+            } catch (e) {}
+        }
+
+        async function registerInlineServiceWorker() {
+            if (!('serviceWorker' in navigator)) return null;
+            try {
+                const swCode = [
+                    "self.addEventListener('install', function(e) { self.skipWaiting(); });",
+                    "self.addEventListener('activate', function(e) { e.waitUntil(self.clients.claim()); });",
+                    "self.addEventListener('notificationclick', function(event) {",
+                    "  event.notification.close();",
+                    "  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(list) {",
+                    "    if (list.length > 0) return list[0].focus();",
+                    "    return clients.openWindow('/');",
+                    "  }));",
+                    "});"
+                ].join("\n");
+                const blob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(blob);
+                swRegistration = await navigator.serviceWorker.register(swUrl);
+                return swRegistration;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function updatePushUIState() {
+            const topBar = document.getElementById('push-permission-bar');
+            const trackBtn = document.getElementById('btn-tracking-push');
+            const trackDesc = document.getElementById('push-status-desc');
+
+            if (!('Notification' in window)) {
+                if (topBar) topBar.classList.add('hidden');
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                if (topBar) topBar.classList.add('hidden');
+                if (trackBtn) {
+                    trackBtn.innerText = "Yoqilgan";
+                    trackBtn.className = "px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold text-xs shrink-0";
+                }
+                if (trackDesc) {
+                    trackDesc.innerText = "Faol: Buyurtmangiz holati o'zgarganda telefon tepasiga xabar keladi.";
+                }
+            } else if (Notification.permission === 'denied') {
+                if (topBar) topBar.classList.add('hidden');
+                if (trackBtn) {
+                    trackBtn.innerText = "Bloklangan";
+                    trackBtn.className = "px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs shrink-0";
+                }
+                if (trackDesc) {
+                    trackDesc.innerText = "Brauzer sozlamalaridan ushbu sayt uchun bildirishnomalarga ruxsat bering.";
+                }
+            }
+        }
+
+        async function requestPhonePushPermission(showConfirmation) {
+            if (!('Notification' in window)) {
+                toast("Ushbu brauzer tizim bildirishnomasini qo'llab-quvvatlamaydi");
+                return false;
+            }
+            let perm = Notification.permission;
+            if (perm === 'default') {
+                perm = await Notification.requestPermission();
+            }
+            updatePushUIState();
+
+            if (perm === 'granted') {
+                await registerInlineServiceWorker();
+                if (showConfirmation) {
+                    sendSystemNotification(
+                        "GISSAR Suv - Bildirishnomalar yoqildi!",
+                        "Buyurtmangiz holati o'zgarganda telefon tepasida xabar olasiz.",
+                        "gissar-welcome"
+                    );
+                }
+                return true;
+            }
+            return false;
+        }
+
+        async function sendSystemNotification(title, body, tag) {
+            playChimeAndVibrate();
+            toast(title);
+
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+            const iconSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+                '<rect width="100" height="100" rx="22" fill="#0f5c73"/>' +
+                '<circle cx="48" cy="45" r="22" fill="#38bdf8"/>' +
+                '<path d="M40 78 C55 82 72 72 78 52 C65 56 54 66 40 78 Z" fill="#4ade80"/>' +
+                '</svg>'
+            );
+
+            const options = {
+                body: body,
+                icon: iconSvg,
+                badge: iconSvg,
+                tag: tag || 'gissar-order',
+                renotify: true,
+                vibrate: [200, 100, 200]
+            };
+
+            try {
+                if (swRegistration && swRegistration.showNotification) {
+                    await swRegistration.showNotification(title, options);
+                } else {
+                    new Notification(title, options);
+                }
+            } catch (e) {
+                try {
+                    new Notification(title, options);
+                } catch (err) {}
+            }
+        }
+
+        async function sendTestStatusNotification() {
+            const granted = await requestPhonePushPermission(false);
+            if (!granted) {
+                toast("Avval brauzerda bildirishnomaga Ruxsat bering!");
+                return;
+            }
+            sendSystemNotification(
+                "GISSAR Suv: Kuryer yo'lga chiqdi!",
+                "Avtomobil: 70 T 351 KA LABO | Taxminiy vaqt: 25 daqiqa.",
+                "gissar-test-" + Date.now()
+            );
+        }
+
+        /* =============================================================
+           2. REAL BOTTLE PHOTO LOADER & CHROMA-KEY ISOLATED CROPPER
+           ============================================================= */
+        function drawStudioBottleToCanvas(ctx, bx, by, bw, bh, labelVol, hasHandle) {
+            ctx.save();
+            const bodyGrad = ctx.createLinearGradient(bx, by, bx + bw, by);
+            bodyGrad.addColorStop(0, "rgba(2, 132, 199, 0.88)");
+            bodyGrad.addColorStop(0.14, "rgba(186, 230, 253, 0.85)");
+            bodyGrad.addColorStop(0.28, "rgba(255, 255, 255, 0.96)");
+            bodyGrad.addColorStop(0.48, "rgba(125, 211, 252, 0.72)");
+            bodyGrad.addColorStop(0.75, "rgba(14, 165, 233, 0.82)");
+            bodyGrad.addColorStop(0.90, "rgba(224, 242, 254, 0.92)");
+            bodyGrad.addColorStop(1, "rgba(3, 105, 161, 0.90)");
+
+            const capW = bw * 0.28;
+            const capH = bh * 0.085;
+            const capX = bx + (bw - capW) / 2;
+
+            if (hasHandle) {
+                ctx.strokeStyle = "#1d4ed8";
+                ctx.lineWidth = Math.max(3, bw * 0.045);
+                ctx.beginPath();
+                ctx.roundRect(capX - capW * 0.35, by + capH * 0.15, capW * 1.7, capH * 0.75, 6);
+                ctx.stroke();
+            }
+
+            const capGrad = ctx.createLinearGradient(capX, by, capX + capW, by);
+            capGrad.addColorStop(0, "#172554");
+            capGrad.addColorStop(0.4, "#1d4ed8");
+            capGrad.addColorStop(1, "#1e3a8a");
+            ctx.fillStyle = capGrad;
+            ctx.beginPath();
+            ctx.roundRect(capX, by, capW, capH, 4);
+            ctx.fill();
+
+            const shoulderY = by + capH;
+            const bodyTopY = by + bh * 0.24;
+            const bodyBotY = by + bh * 0.97;
+
+            ctx.fillStyle = bodyGrad;
+            ctx.strokeStyle = "rgba(186, 230, 253, 0.95)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(capX + capW * 0.1, shoulderY);
+            ctx.lineTo(capX + capW * 0.9, shoulderY);
+            ctx.quadraticCurveTo(bx + bw, bodyTopY * 0.85 + shoulderY * 0.15, bx + bw, bodyTopY);
+            ctx.lineTo(bx + bw, bodyBotY - 12);
+            ctx.quadraticCurveTo(bx + bw, bodyBotY, bx + bw - 12, bodyBotY);
+            ctx.lineTo(bx + 12, bodyBotY);
+            ctx.quadraticCurveTo(bx, bodyBotY, bx, bodyBotY - 12);
+            ctx.lineTo(bx, bodyTopY);
+            ctx.quadraticCurveTo(bx, bodyTopY * 0.85 + shoulderY * 0.15, capX + capW * 0.1, shoulderY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(3, 105, 161, 0.25)";
+            [0.27, 0.33, 0.82, 0.88].forEach(function(rPos) {
+                ctx.fillRect(bx + 2, by + bh * rPos, bw - 4, 3);
+            });
+
+            const lblX = bx + bw * 0.08;
+            const lblY = by + bh * 0.39;
+            const lblW = bw * 0.84;
+            const lblH = bh * 0.37;
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.roundRect(lblX, lblY, lblW, lblH, 4);
+            ctx.fill();
+            ctx.strokeStyle = "#7dd3fc";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            const cx = bx + bw * 0.5;
+            const cy = lblY + lblH * 0.22;
+            ctx.fillStyle = "#0ea5e9";
+            ctx.beginPath();
+            ctx.arc(cx - 2, cy, Math.max(4, bw * 0.065), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#16a34a";
+            ctx.beginPath();
+            ctx.ellipse(cx + 5, cy + 2, Math.max(3, bw * 0.05), Math.max(1.8, bw * 0.025), -0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#0f5c73";
+            ctx.font = "900 " + Math.max(9, Math.round(bw * 0.13)) + "px Inter, sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("GISSAR", cx, lblY + lblH * 0.49);
+
+            ctx.fillStyle = "#475569";
+            ctx.font = "600 " + Math.max(5, Math.round(bw * 0.052)) + "px Inter, sans-serif";
+            ctx.fillText("Purified drinking water", cx, lblY + lblH * 0.61);
+
+            const pillW = lblW * 0.44;
+            const pillH = Math.max(11, lblH * 0.19);
+            ctx.fillStyle = "#0284c7";
+            ctx.beginPath();
+            ctx.roundRect(cx - pillW / 2, lblY + lblH * 0.68, pillW, pillH, 3);
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "800 " + Math.max(7, Math.round(bw * 0.095)) + "px Inter, sans-serif";
+            ctx.fillText(labelVol, cx, lblY + lblH * 0.68 + pillH * 0.74);
+
+            // Mini QR & barcode accents on label
+            ctx.fillStyle = "#0f172a";
+            const qrSize = Math.max(7, lblW * 0.13);
+            ctx.fillRect(lblX + 4, lblY + lblH - qrSize - 4, qrSize, qrSize);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(lblX + 6, lblY + lblH - qrSize - 2, qrSize * 0.35, qrSize * 0.35);
+
+            ctx.restore();
+        }
+
+        function drawPhotorealisticFallbackBottles(ctx, w, h) {
+            ctx.clearRect(0, 0, w, h);
+            drawStudioBottleToCanvas(ctx, w * 0.10, h * 0.28, w * 0.22, h * 0.70, "5 L", true);
+            drawStudioBottleToCanvas(ctx, w * 0.35, h * 0.16, w * 0.26, h * 0.82, "10 L", true);
+            drawStudioBottleToCanvas(ctx, w * 0.63, h * 0.04, w * 0.30, h * 0.94, "19 L", false);
+        }
+
+        function renderRealBottleCropsFromImage(img) {
+            const tmp = document.createElement('canvas');
+            tmp.width = img.naturalWidth || img.width;
+            tmp.height = img.naturalHeight || img.height;
+            const tctx = tmp.getContext('2d');
+            tctx.drawImage(img, 0, 0);
+
+            let minX = tmp.width, minY = tmp.height, maxX = 0, maxY = 0;
+            try {
+                const imgData = tctx.getImageData(0, 0, tmp.width, tmp.height);
+                const d = imgData.data;
+                // Remove white / near-white studio background pixels cleanly
+                for (let i = 0; i < d.length; i += 4) {
+                    const r = d[i], g = d[i + 1], b = d[i + 2], a = d[i + 3];
+                    if (a > 0 && r > 238 && g > 238 && b > 238 && Math.abs(r - g) < 10 && Math.abs(g - b) < 10) {
+                        d[i + 3] = 0;
+                    }
+                }
+                tctx.putImageData(imgData, 0, 0);
+
+                for (let y = 0; y < tmp.height; y += 2) {
+                    for (let x = 0; x < tmp.width; x += 2) {
+                        const a = d[(y * tmp.width + x) * 4 + 3];
+                        if (a > 30) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+            } catch (e) {
+                minX = 0; minY = 0; maxX = tmp.width; maxY = tmp.height;
+            }
+
+            if (maxX <= minX || maxY <= minY) {
+                minX = 0; minY = 0; maxX = tmp.width; maxY = tmp.height;
+            }
+
+            const pad = 4;
+            minX = Math.max(0, minX - pad);
+            minY = Math.max(0, minY - pad);
+            maxX = Math.min(tmp.width, maxX + pad);
+            maxY = Math.min(tmp.height, maxY + pad);
+
+            const cropW = maxX - minX;
+            const cropH = maxY - minY;
+
+            const cleanCanvas = document.createElement('canvas');
+            cleanCanvas.width = cropW;
+            cleanCanvas.height = cropH;
+            const cctx = cleanCanvas.getContext('2d');
+            cctx.drawImage(tmp, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+
+            // 1. Hero Showcase (all 3 bottles floating cleanly without white box)
+            const heroCanvas = document.getElementById('hero-bottles-canvas');
+            if (heroCanvas) {
+                heroCanvas.width = 760;
+                heroCanvas.height = 380;
+                const hctx = heroCanvas.getContext('2d');
+                hctx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
+                const scale = Math.min(heroCanvas.width / cropW, heroCanvas.height / cropH);
+                const dw = cropW * scale;
+                const dh = cropH * scale;
+                hctx.drawImage(cleanCanvas, (heroCanvas.width - dw) / 2, heroCanvas.height - dh, dw, dh);
+            }
+
+            // 2. Cleanly isolated single-bottle regions for catalog cards (no neighbor overlap)
+            const slices = [
+                { id: 'crop-bottle-5', sx: 0, sw: cropW * 0.285, sy: cropH * 0.22, sh: cropH * 0.78 },
+                { id: 'crop-bottle-10', sx: cropW * 0.285, sw: cropW * 0.305, sy: cropH * 0.11, sh: cropH * 0.89 },
+                { id: 'crop-bottle-18', sx: cropW * 0.59, sw: cropW * 0.41, sy: 0, sh: cropH }
+            ];
+
+            slices.forEach(function(sl) {
+                const target = document.getElementById(sl.id);
+                if (!target) return;
+                const ctx = target.getContext('2d');
+                ctx.clearRect(0, 0, target.width, target.height);
+
+                // Extract isolated bottle slice and auto-trim horizontal empty space so it centers perfectly
+                const sliceCanvas = document.createElement('canvas');
+                sliceCanvas.width = Math.max(1, Math.round(sl.sw));
+                sliceCanvas.height = Math.max(1, Math.round(sl.sh));
+                const sctx = sliceCanvas.getContext('2d');
+                sctx.drawImage(cleanCanvas, sl.sx, sl.sy, sl.sw, sl.sh, 0, 0, sliceCanvas.width, sliceCanvas.height);
+
+                let sMinX = 0, sMaxX = sliceCanvas.width, sMinY = 0, sMaxY = sliceCanvas.height;
+                try {
+                    const sd = sctx.getImageData(0, 0, sliceCanvas.width, sliceCanvas.height).data;
+                    let foundAny = false;
+                    let lx = sliceCanvas.width, rx = 0, ty = sliceCanvas.height, by = 0;
+                    for (let y = 0; y < sliceCanvas.height; y++) {
+                        for (let x = 0; x < sliceCanvas.width; x++) {
+                            if (sd[(y * sliceCanvas.width + x) * 4 + 3] > 35) {
+                                foundAny = true;
+                                if (x < lx) lx = x;
+                                if (x > rx) rx = x;
+                                if (y < ty) ty = y;
+                                if (y > by) by = y;
+                            }
+                        }
+                    }
+                    if (foundAny && rx > lx && by > ty) {
+                        sMinX = lx; sMaxX = rx + 1; sMinY = ty; sMaxY = by + 1;
+                    }
+                } catch (e) {}
+
+                const trimW = sMaxX - sMinX;
+                const trimH = sMaxY - sMinY;
+                const padBox = 12;
+                const availW = target.width - padBox * 2;
+                const availH = target.height - padBox * 2;
+                const sc = Math.min(availW / trimW, availH / trimH);
+                const wDraw = trimW * sc;
+                const hDraw = trimH * sc;
+
+                ctx.drawImage(
+                    sliceCanvas,
+                    sMinX, sMinY, trimW, trimH,
+                    (target.width - wDraw) / 2, (target.height - hDraw) / 2, wDraw, hDraw
+                );
+            });
+        }
+
+        function initRealBottleVisuals() {
+            const heroCanvas = document.getElementById('hero-bottles-canvas');
+            if (heroCanvas) {
+                heroCanvas.width = 760;
+                heroCanvas.height = 360;
+                drawPhotorealisticFallbackBottles(heroCanvas.getContext('2d'), 760, 360);
+            }
+
+            const cardDefaults = [
+                { id: 'crop-bottle-5', vol: '5 L', handle: true, bw: 96, bh: 196 },
+                { id: 'crop-bottle-10', vol: '10 L', handle: true, bw: 108, bh: 214 },
+                { id: 'crop-bottle-18', vol: '19 L', handle: false, bw: 122, bh: 226 }
+            ];
+            cardDefaults.forEach(function(item) {
+                const c = document.getElementById(item.id);
+                if (!c) return;
+                const ctx = c.getContext('2d');
+                ctx.clearRect(0, 0, c.width, c.height);
+                drawStudioBottleToCanvas(
+                    ctx,
+                    (c.width - item.bw) / 2,
+                    (c.height - item.bh) / 2,
+                    item.bw,
+                    item.bh,
+                    item.vol,
+                    item.handle
+                );
+            });
+
+            // Automatically load ./bottles.png if hosted alongside index.html
+            const hostedImg = new Image();
+            hostedImg.onload = function() {
+                renderRealBottleCropsFromImage(hostedImg);
+            };
+            hostedImg.src = "bottles.png";
+        }
+
+        function handleUserBottleImageUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    renderRealBottleCropsFromImage(img);
+                    try {
+                        localStorage.setItem(BOTTLE_PHOTO_CACHE_KEY, e.target.result);
+                    } catch (err) {}
+                    toast("Real GISSAR idishlar rasmi barcha kartochkalarga joylandi!");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function drawHeroCanvas() {
+            const canvas = document.getElementById('hero-mountain-canvas');
+            if (!canvas) return;
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(320, rect.width * dpr);
+            canvas.height = Math.max(240, rect.height * dpr);
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+
+            const sky = ctx.createLinearGradient(0, 0, 0, h * 0.68);
+            sky.addColorStop(0, '#09435c');
+            sky.addColorStop(0.55, '#1e7898');
+            sky.addColorStop(1, '#7bc2d6');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h * 0.68);
+
+            ctx.fillStyle = 'rgba(51, 85, 108, 0.72)';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.65);
+            ctx.lineTo(w * 0.14, h * 0.25);
+            ctx.lineTo(w * 0.30, h * 0.52);
+            ctx.lineTo(w * 0.48, h * 0.18);
+            ctx.lineTo(w * 0.66, h * 0.50);
+            ctx.lineTo(w * 0.84, h * 0.22);
+            ctx.lineTo(w, h * 0.54);
+            ctx.lineTo(w, h * 0.68);
+            ctx.lineTo(0, h * 0.68);
+            ctx.closePath();
+            ctx.fill();
+
+            const rock = ctx.createLinearGradient(0, h * 0.14, w, h * 0.68);
+            rock.addColorStop(0, '#273849');
+            rock.addColorStop(0.5, '#182635');
+            rock.addColorStop(1, '#0d1824');
+            ctx.fillStyle = rock;
+            ctx.beginPath();
+            ctx.moveTo(-20, h * 0.68);
+            ctx.lineTo(w * 0.18, h * 0.18);
+            ctx.lineTo(w * 0.36, h * 0.58);
+            ctx.lineTo(w * 0.52, h * 0.14);
+            ctx.lineTo(w * 0.72, h * 0.56);
+            ctx.lineTo(w * 0.88, h * 0.20);
+            ctx.lineTo(w + 20, h * 0.68);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#f8fafc';
+            const peaks = [
+                { px: w * 0.18, py: h * 0.18, spread: w * 0.065, drop: h * 0.14 },
+                { px: w * 0.52, py: h * 0.14, spread: w * 0.075, drop: h * 0.16 },
+                { px: w * 0.88, py: h * 0.20, spread: w * 0.06, drop: h * 0.13 }
+            ];
+            peaks.forEach(function(pk) {
+                ctx.beginPath();
+                ctx.moveTo(pk.px, pk.py);
+                ctx.lineTo(pk.px - pk.spread, pk.py + pk.drop);
+                ctx.lineTo(pk.px - pk.spread * 0.35, pk.py + pk.drop * 0.82);
+                ctx.lineTo(pk.px, pk.py + pk.drop * 1.08);
+                ctx.lineTo(pk.px + pk.spread * 0.38, pk.py + pk.drop * 0.8);
+                ctx.lineTo(pk.px + pk.spread, pk.py + pk.drop * 0.95);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            ctx.fillStyle = '#064e3b';
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.63);
+            ctx.quadraticCurveTo(w * 0.25, h * 0.58, w * 0.5, h * 0.63);
+            ctx.quadraticCurveTo(w * 0.75, h * 0.66, w, h * 0.62);
+            ctx.lineTo(w, h * 0.70);
+            ctx.lineTo(0, h * 0.70);
+            ctx.closePath();
+            ctx.fill();
+
+            const lake = ctx.createLinearGradient(0, h * 0.67, 0, h);
+            lake.addColorStop(0, '#0e7490');
+            lake.addColorStop(0.5, '#0891b2');
+            lake.addColorStop(1, '#064e3b');
+            ctx.fillStyle = lake;
+            ctx.fillRect(0, h * 0.67, w, h * 0.33);
+        }
+
+        /* =============================================================
+           3. NAVIGATION & VIEW SWITCHING
+           ============================================================= */
+        function setActiveTabStyle(activeId) {
+            document.querySelectorAll('.nav-link').forEach(function(btn) {
+                btn.className = "nav-link relative py-1.5 px-1 sm:px-3.5 rounded-lg text-[10.5px] sm:text-sm font-semibold text-slate-600 hover:text-[#0f5c73] hover:bg-slate-50 text-center whitespace-nowrap transition flex items-center justify-center gap-1";
+            });
+            const activeBtn = document.getElementById(activeId);
+            if (activeBtn) {
+                activeBtn.className = "nav-link relative py-1.5 px-1 sm:px-3.5 rounded-lg text-[10.5px] sm:text-sm font-extrabold text-[#0f5c73] bg-sky-50/90 border-b-2 border-[#0f5c73] text-center whitespace-nowrap transition flex items-center justify-center gap-1";
+            }
+        }
+
+        function switchView(viewName, sectionId) {
+            const homeView = document.getElementById('view-home');
+            const trackView = document.getElementById('view-tracking');
+
+            if (viewName === 'tracking') {
+                homeView.classList.add('hidden');
+                trackView.classList.remove('hidden');
+                setActiveTabStyle('nav-tracking');
+                updatePushUIState();
+                renderTrackingView();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                trackView.classList.add('hidden');
+                homeView.classList.remove('hidden');
+                if (sectionId === 'catalog') setActiveTabStyle('nav-catalog');
+                else if (sectionId === 'contact') setActiveTabStyle('nav-contact');
+                else setActiveTabStyle('nav-home');
+
+                setTimeout(function() {
+                    drawHeroCanvas();
+                    if (clientMap) clientMap.invalidateSize();
+                    if (sectionId) {
+                        const target = document.getElementById(sectionId);
+                        if (target) target.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 60);
+            }
+        }
+
+        function focusProductCard(cardId) {
+            const el = document.getElementById(cardId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('ring-2', 'ring-[#0f5c73]');
+                setTimeout(function() { el.classList.remove('ring-2', 'ring-[#0f5c73]'); }, 1200);
+            }
+        }
+
+        /* =============================================================
+           4. CATALOG QUANTITY & PRICE CALCULATION (4 PRODUCTS ONLY)
+           ============================================================= */
+        function changeQty(key, delta) {
+            const val = Math.max(0, Math.min(1000, state.qty[key] + delta));
+            state.qty[key] = val;
+            document.getElementById('qty-' + key).value = val;
+            if (key === 'w18' && state.taraMode === 'has_tara') {
+                state.exchangeTaraQty = val;
+                document.getElementById('qty-exchange-tara').value = val;
+            }
+            recalcTotal();
+        }
+
+        function onQtyInput(key, raw) {
+            let num = parseInt(raw, 10);
+            if (isNaN(num) || num < 0) num = 0;
+            if (num > 1000) num = 1000;
+            state.qty[key] = num;
+            if (key === 'w18' && state.taraMode === 'has_tara') {
+                state.exchangeTaraQty = num;
+                document.getElementById('qty-exchange-tara').value = num;
+            }
+            recalcTotal();
+        }
+
+        function normalizeQty(key) {
+            document.getElementById('qty-' + key).value = state.qty[key];
+        }
+
+        function setTaraMode(mode) {
+            state.taraMode = mode;
+            const box = document.getElementById('exchange-tara-box');
+            if (mode === 'has_tara') {
+                box.classList.remove('hidden');
+                state.exchangeTaraQty = state.qty.w18;
+                document.getElementById('qty-exchange-tara').value = state.exchangeTaraQty;
+            } else {
+                box.classList.add('hidden');
+            }
+            recalcTotal();
+        }
+
+        function changeExchangeTara(delta) {
+            const val = Math.max(0, Math.min(state.qty.w18, state.exchangeTaraQty + delta));
+            state.exchangeTaraQty = val;
+            document.getElementById('qty-exchange-tara').value = val;
+            recalcTotal();
+        }
+
+        function onExchangeTaraInput(raw) {
+            let num = parseInt(raw, 10);
+            if (isNaN(num) || num < 0) num = 0;
+            if (num > state.qty.w18) num = state.qty.w18;
+            state.exchangeTaraQty = num;
+            document.getElementById('qty-exchange-tara').value = num;
+            recalcTotal();
+        }
+
+        function quickOrderScroll(key) {
+            if (state.qty[key] === 0) changeQty(key, 1);
+            document.getElementById('checkout-section').scrollIntoView({ behavior: 'smooth' });
+            toast("Mahsulot buyurtmaga qo'shildi!");
+        }
+
+        function selectPay(method) {
+            state.payMethod = method;
+            document.querySelectorAll('.pay-btn').forEach(function(b) {
+                b.classList.remove('border-[#0f5c73]', 'bg-sky-50/70');
+                b.classList.add('border-slate-200', 'bg-white');
+            });
+            const active = document.getElementById('btn-pay-' + method);
+            active.classList.remove('border-slate-200', 'bg-white');
+            active.classList.add('border-[#0f5c73]', 'bg-sky-50/70');
+
+            const cardPanel = document.getElementById('card-transfer-panel');
+            if (method === 'Naqd') cardPanel.classList.add('hidden');
+            else cardPanel.classList.remove('hidden');
+        }
+
+        function copyCard() {
+            const temp = document.createElement('input');
+            temp.value = '4073420064799756';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+
+            const btn = document.getElementById('btn-copy-card');
+            btn.innerText = 'Nusxalandi';
+            btn.classList.replace('bg-[#0f5c73]', 'bg-emerald-600');
+            setTimeout(function() {
+                btn.innerText = 'Nusxalash';
+                btn.classList.replace('bg-emerald-600', 'bg-[#0f5c73]');
+            }, 2000);
+            toast("Click karta raqami nusxalandi: 4073 4200 6479 9756");
+        }
+
+        function setTariff(t) {
+            state.tariff = t;
+            const std = document.getElementById('lbl-tariff-standard');
+            const prm = document.getElementById('lbl-tariff-premium');
+            if (t === 'standard') {
+                std.className = "flex items-center justify-between gap-2 p-3 rounded-xl border-2 border-[#0f5c73] bg-sky-50/40 cursor-pointer transition";
+                prm.className = "flex items-center justify-between gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white cursor-pointer transition";
+            } else {
+                prm.className = "flex items-center justify-between gap-2 p-3 rounded-xl border-2 border-[#0f5c73] bg-amber-50/40 cursor-pointer transition";
+                std.className = "flex items-center justify-between gap-2 p-3 rounded-xl border-2 border-slate-200 bg-white cursor-pointer transition";
+            }
+            recalcTotal();
+        }
+
+        function recalcTotal() {
+            const linesBox = document.getElementById('summary-lines');
+            linesBox.innerHTML = '';
+            let productSum = 0;
+            const summaryArr = [];
+            let taraStatusText = "18.9L buyurtma qilinmagan";
+
+            if (state.qty.w18 > 0) {
+                const w18Cost = state.qty.w18 * PRICES.w18;
+                productSum += w18Cost;
+                summaryArr.push(state.qty.w18 + " x GISSAR 18.9L (" + fmt(w18Cost) + ")");
+                linesBox.innerHTML += '<div class="flex justify-between gap-2"><span>' + state.qty.w18 + ' &times; GISSAR 18.9L suv</span><span class="font-bold text-slate-800 shrink-0">' + fmt(w18Cost) + '</span></div>';
+
+                if (state.taraMode === 'no_tara') {
+                    const taraCost = state.qty.w18 * PRICES.tara;
+                    productSum += taraCost;
+                    taraStatusText = "Tara yo'q (" + state.qty.w18 + " ta yangi idish qo'shildi)";
+                    summaryArr.push(state.qty.w18 + " x Yangi 18.9L tara (" + fmt(taraCost) + ")");
+                    linesBox.innerHTML += '<div class="flex justify-between gap-2 text-amber-700"><span>' + state.qty.w18 + ' &times; Bo\'sh tara (35 000 dan)</span><span class="font-bold shrink-0">' + fmt(taraCost) + '</span></div>';
+                } else {
+                    const missingTaras = Math.max(0, state.qty.w18 - state.exchangeTaraQty);
+                    const taraCost = missingTaras * PRICES.tara;
+                    productSum += taraCost;
+                    taraStatusText = "Tara bor: " + state.exchangeTaraQty + " ta almashadi, " + missingTaras + " ta yangi tara";
+                    if (missingTaras > 0) {
+                        summaryArr.push(state.exchangeTaraQty + " ta tara almashadi, " + missingTaras + " ta yangi tara (" + fmt(taraCost) + ")");
+                        linesBox.innerHTML += '<div class="flex justify-between gap-2 text-amber-700"><span>' + missingTaras + ' &times; Yetishmagan tara (' + state.exchangeTaraQty + ' ta bor)</span><span class="font-bold shrink-0">' + fmt(taraCost) + '</span></div>';
+                    } else {
+                        summaryArr.push("Almashishga " + state.exchangeTaraQty + " ta bo'sh tara (0 so'm)");
+                        linesBox.innerHTML += '<div class="flex justify-between gap-2 text-emerald-700"><span>Bo\'sh tara almashish (' + state.exchangeTaraQty + ' ta)</span><span class="font-bold shrink-0">0 so\'m</span></div>';
+                    }
+                }
+            }
+
+            if (state.qty.w10 > 0) {
+                const c = state.qty.w10 * PRICES.w10;
+                productSum += c;
+                summaryArr.push(state.qty.w10 + " x GISSAR 10L (" + fmt(c) + ")");
+                linesBox.innerHTML += '<div class="flex justify-between gap-2"><span>' + state.qty.w10 + ' &times; GISSAR 10L</span><span class="font-bold text-slate-800 shrink-0">' + fmt(c) + '</span></div>';
+            }
+            if (state.qty.w5 > 0) {
+                const c = state.qty.w5 * PRICES.w5;
+                productSum += c;
+                summaryArr.push(state.qty.w5 + " x GISSAR 5L (" + fmt(c) + ")");
+                linesBox.innerHTML += '<div class="flex justify-between gap-2"><span>' + state.qty.w5 + ' &times; GISSAR 5L</span><span class="font-bold text-slate-800 shrink-0">' + fmt(c) + '</span></div>';
+            }
+            if (state.qty.pump > 0) {
+                const c = state.qty.pump * PRICES.pump;
+                productSum += c;
+                summaryArr.push(state.qty.pump + " x Mexanik Pompa (" + fmt(c) + ")");
+                linesBox.innerHTML += '<div class="flex justify-between gap-2"><span>' + state.qty.pump + ' &times; Mexanik Pompa</span><span class="font-bold text-slate-800 shrink-0">' + fmt(c) + '</span></div>';
+            }
+
+            // Standard delivery: free for 2+ 18.9L or >= 50,000 so'm, else 15,000 so'm
+            let stdFee = 0;
+            if (productSum > 0 && state.qty.w18 < 2 && productSum < 50000) {
+                stdFee = 15000;
+            }
+            const stdBadge = document.getElementById('badge-std-fee');
+            if (stdBadge) {
+                if (stdFee === 0) {
+                    stdBadge.innerText = "BEPUL";
+                    stdBadge.className = "text-[11px] font-black text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-200 shrink-0";
+                } else {
+                    stdBadge.innerText = "+15 000 so'm";
+                    stdBadge.className = "text-[11px] font-black text-slate-800 bg-slate-100 px-2 py-1 rounded-lg border border-slate-200 shrink-0";
+                }
+            }
+
+            const deliveryFee = productSum === 0 ? 0 : (state.tariff === 'premium' ? 200000 : stdFee);
+            const grandSum = productSum + deliveryFee;
+
+            const carInfo = state.tariff === 'standard' ? '70 T 351 KA LABO' : '70 S 353 SA QORA MALIBU';
+            const tariffLabel = state.tariff === 'standard' ? '70 T 351 KA LABO (Oddiy tarif)' : '70 S 353 SA QORA MALIBU (VIP tarif)';
+            linesBox.innerHTML += '<div class="flex justify-between gap-2"><span>Yetkazib berish (' + carInfo + ')</span><span class="font-bold shrink-0 ' + (deliveryFee === 0 ? 'text-emerald-600' : 'text-slate-900') + '">' + (deliveryFee === 0 ? 'BEPUL' : fmt(deliveryFee)) + '</span></div>';
+
+            document.getElementById('grand-total-display').innerText = fmt(grandSum);
+            return { sum: grandSum, summaryArr, taraStatusText, tariffLabel, carInfo };
+        }
+
+        /* =============================================================
+           5. MAP & GEOLOCATION
+           ============================================================= */
+        function initMap() {
+            const mapContainer = document.getElementById('client-map');
+            try {
+                if (typeof L === 'undefined') throw new Error('Leaflet offline');
+                clientMap = L.map('client-map').setView([state.coords.lat, state.coords.lng], 12);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap'
+                }).addTo(clientMap);
+
+                clientMarker = L.marker([state.coords.lat, state.coords.lng], { draggable: true }).addTo(clientMap);
+                clientMap.on('click', function(e) { setCoords(e.latlng.lat, e.latlng.lng); });
+                clientMarker.on('dragend', function(e) {
+                    const p = e.target.getLatLng();
+                    setCoords(p.lat, p.lng);
+                });
+            } catch (err) {
+                mapContainer.innerHTML =
+                    '<svg id="fallback-tashkent-svg" viewBox="0 0 600 320" class="w-full h-full cursor-crosshair bg-[#e8eef1]">' +
+                        '<rect width="600" height="320" fill="#e8eef1"/>' +
+                        '<circle cx="300" cy="160" r="115" fill="none" stroke="#f59e0b" stroke-width="6" opacity="0.5"/>' +
+                        '<circle cx="300" cy="160" r="65" fill="none" stroke="#ffffff" stroke-width="5"/>' +
+                        '<line x1="0" y1="160" x2="600" y2="160" stroke="#ffffff" stroke-width="6"/>' +
+                        '<line x1="300" y1="0" x2="300" y2="320" stroke="#ffffff" stroke-width="6"/>' +
+                        '<text x="300" y="145" text-anchor="middle" font-size="16" font-weight="800" fill="#334155">Toshkent</text>' +
+                        '<g id="fallback-pin" transform="translate(300,160)">' +
+                            '<circle cx="0" cy="0" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/>' +
+                        '</g>' +
+                    '</svg>';
+                const svgEl = document.getElementById('fallback-tashkent-svg');
+                svgEl.addEventListener('click', function(e) {
+                    const rect = svgEl.getBoundingClientRect();
+                    const x = ((e.clientX - rect.left) / rect.width) * 600;
+                    const y = ((e.clientY - rect.top) / rect.height) * 320;
+                    document.getElementById('fallback-pin').setAttribute('transform', 'translate(' + x + ',' + y + ')');
+                    const lat = 41.31110 + ((160 - y) / 320) * 0.14;
+                    const lng = 69.27970 + ((x - 300) / 600) * 0.22;
+                    setCoords(lat, lng);
+                });
+            }
+        }
+
+        function setCoords(lat, lng) {
+            state.coords = { lat: Number(lat.toFixed(5)), lng: Number(lng.toFixed(5)) };
+            if (clientMarker) {
+                clientMarker.setLatLng([state.coords.lat, state.coords.lng]);
+            }
+            document.getElementById('map-pin-label').innerText = "Toshkent shahri | " + state.coords.lat + ", " + state.coords.lng;
+        }
+
+        function detectGPS() {
+            if (!navigator.geolocation) {
+                toast("Brauzer geolokatsiyani qo'llab-quvvatlamaydi");
+                return;
+            }
+            toast("GPS joylashuvingiz aniqlanmoqda...");
+            navigator.geolocation.getCurrentPosition(
+                function(pos) {
+                    setCoords(pos.coords.latitude, pos.coords.longitude);
+                    if (clientMap) clientMap.setView([pos.coords.latitude, pos.coords.longitude], 16);
+                    toast("GPS joylashuvingiz belgilandi!");
+                },
+                function() { toast("Xaritadan uyingiz ustiga bosing"); }
+            );
+        }
+
+        /* =============================================================
+           6. ORDER STORAGE, TELEGRAM GROUP & PHONE PUSH DISPATCH
+           ============================================================= */
+        function loadOrders() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                state.orders = raw ? JSON.parse(raw) : [];
+                if (state.orders.length > 0 && !state.activeOrderId) {
+                    state.activeOrderId = state.orders[0].id;
+                }
+            } catch (e) {
+                state.orders = [];
+            }
+            updateOrderBadge();
+        }
+
+        function saveOrders() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.orders));
+            } catch (e) {}
+            updateOrderBadge();
+        }
+
+        function updateOrderBadge() {
+            const badge = document.getElementById('nav-order-badge');
+            if (!badge) return;
+            const activeCount = state.orders.filter(function(o) { return (o.manualStep || o.statusStep || 1) < 4; }).length;
+            if (activeCount > 0) {
+                badge.innerText = activeCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        async function sendOrderToTelegram(order) {
+            const cleanCode = order.id.replace('#', '');
+            const yandexWebUrl = "https://yandex.uz/maps/?pt=" + order.coords.lng + "," + order.coords.lat + "&z=16&l=map";
+            const googleUrl = "https://maps.google.com/?q=" + order.coords.lat + "," + order.coords.lng;
+
+            if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+
+            const tgMessage = [
+                "<b>YANGI BUYURTMA - GISSAR SUV (" + order.id + ")</b>",
+                "<i>\"ECOLOGICAL LIFE GROUP\" MCHJ</i>",
+                "",
+                "<b>Mijoz:</b> " + order.name,
+                "<b>Telefon:</b> " + order.phone,
+                "<b>Manzil:</b> " + order.address,
+                (order.comment ? "<b>Izoh:</b> " + order.comment : ""),
+                "<b>Vaqt:</b> " + order.createdAt,
+                "",
+                "<b>Buyurtma tarkibi:</b>",
+                order.lines.map(function(line) { return "  - " + line; }).join("\n"),
+                "<b>Tara holati:</b> " + order.taraStatus,
+                "",
+                "<b>Tarif / Mashina:</b> " + order.tariffLabel,
+                "<b>To'lov turi:</b> " + order.payMethod,
+                "<b>JAMI SUMMA:</b> <b>" + fmt(order.total) + "</b>",
+                "",
+                "<b>Xarita havolalari:</b>",
+                "Yandex Xarita: " + yandexWebUrl,
+                "Google Maps: " + googleUrl,
+                "",
+                "<i>Kuryer holatni yangilashi uchun pastdagi tugmani bosing:</i>"
+            ].filter(Boolean).join("\n");
+
+            try {
+                await fetch("https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/sendMessage", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: tgMessage,
+                        parse_mode: "HTML",
+                        disable_web_page_preview: true,
+                        reply_markup: {
+                            inline_keyboard: [
+                                [
+                                    { text: "Yandex Xarita", url: yandexWebUrl },
+                                    { text: "Google Maps", url: googleUrl }
+                                ],
+                                [
+                                    { text: "Yo'lga chiqdi | " + order.id, callback_data: "status_ontheway_" + cleanCode },
+                                    { text: "Yetkazib berildi | " + order.id, callback_data: "status_delivered_" + cleanCode }
+                                ]
+                            ]
+                        }
+                    })
+                });
+
+                await fetch("https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/sendLocation", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        latitude: order.coords.lat,
+                        longitude: order.coords.lng
+                    })
+                });
+            } catch (err) {
+                console.warn("Telegram API error:", err);
+            }
+        }
+
+        async function placeCustomerOrder() {
+            const { sum, summaryArr, taraStatusText, tariffLabel, carInfo } = recalcTotal();
+            if (sum === 0) {
+                toast("Kamida 1 ta mahsulot tanlang!");
+                return;
+            }
+            const phone = document.getElementById('input-phone').value.trim();
+            if (!phone) {
+                toast("Telefon raqamingizni kiriting!");
+                document.getElementById('input-phone').focus();
+                return;
+            }
+
+            await requestPhonePushPermission(false);
+
+            const btn = document.getElementById('btn-submit-order');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Buyurtma yuborilmoqda...</span>';
+
+            const nowTime = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+            const order = {
+                id: "#GS-" + Math.floor(1000 + Math.random() * 8999),
+                createdAt: new Date().toLocaleString('uz-UZ'),
+                createdTimestamp: Date.now(),
+                stepTimes: { 1: nowTime },
+                statusStep: 1,
+                notifiedSteps: { 1: true },
+                name: document.getElementById('input-name').value.trim() || 'Hurmatli mijoz',
+                phone: phone,
+                address: document.getElementById('input-address').value.trim() || 'Toshkent shahri (Xaritadagi nuqta)',
+                comment: document.getElementById('input-comment').value.trim() || '',
+                coords: { lat: state.coords.lat, lng: state.coords.lng },
+                lines: summaryArr,
+                taraStatus: taraStatusText,
+                tariffLabel: tariffLabel,
+                carInfo: carInfo,
+                payMethod: state.payMethod,
+                total: sum
+            };
+
+            await sendOrderToTelegram(order);
+
+            state.orders.unshift(order);
+            state.activeOrderId = order.id;
+            saveOrders();
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-check-circle"></i><span>Buyurtmani tasdiqlash</span>';
+
+            sendSystemNotification(
+                "GISSAR Suv: Buyurtmangiz " + order.id + " qabul qilindi!",
+                "Transport: " + order.carInfo + " | Jami: " + fmt(order.total),
+                "order-created-" + order.id
+            );
+
+            switchView('tracking');
+        }
+
+        /* =============================================================
+           7. LIVE ORDER TRACKING & AUTO PUSH NOTIFICATION ON CHANGE
+           ============================================================= */
+        function computeEffectiveStep(order) {
+            if (order.manualStep && order.manualStep >= 1) return order.manualStep;
+            const elapsedMinutes = (Date.now() - order.createdTimestamp) / 60000;
+            if (elapsedMinutes >= 45) return 4;
+            if (elapsedMinutes >= 10) return 3;
+            if (elapsedMinutes >= 2) return 2;
+            return 1;
+        }
+
+        function triggerStepPushIfNeeded(order, stepNum) {
+            if (!order.notifiedSteps) order.notifiedSteps = {};
+            if (order.notifiedSteps[stepNum]) return;
+
+            order.notifiedSteps[stepNum] = true;
+            if (stepNum === 2) {
+                sendSystemNotification(
+                    "GISSAR Suv (" + order.id + "): Qadoqlanmoqda",
+                    "Toza GISSAR idishlari " + order.carInfo + " avtomobiliga yuklanmoqda.",
+                    "step-2-" + order.id
+                );
+            } else if (stepNum === 3) {
+                sendSystemNotification(
+                    "Kuryer yo'lga chiqdi! (" + order.id + ")",
+                    "Avtomobil: " + order.carInfo + " | Manzilingiz tomon yo'lga chiqdi.",
+                    "step-3-" + order.id
+                );
+            } else if (stepNum === 4) {
+                sendSystemNotification(
+                    "Buyurtmangiz yetkazib berildi! (" + order.id + ")",
+                    "Xaridingiz uchun rahmat! ECOLOGICAL LIFE GROUP MCHJ.",
+                    "step-4-" + order.id
+                );
+            }
+        }
+
+        async function syncStatusFromTelegram(showNotification) {
+            if (!TELEGRAM_BOT_TOKEN || state.orders.length === 0) return;
+            try {
+                const res = await fetch("https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/getUpdates?limit=60");
+                const data = await res.json();
+                if (!data.ok || !Array.isArray(data.result)) return;
+
+                let updated = false;
+                data.result.forEach(function(upd) {
+                    // Handle inline keyboard callback_data: status_ontheway_GS-XXXX or status_delivered_GS-XXXX
+                    if (upd.callback_query && upd.callback_query.data) {
+                        const cb = upd.callback_query.data;
+                        const parts = cb.split('_');
+                        if (parts[0] === 'status' && parts.length === 3) {
+                            const action = parts[1];
+                            const targetId = "#" + parts[2];
+                            const stepNum = action === 'delivered' ? 4 : (action === 'ontheway' ? 3 : 0);
+                            const found = state.orders.find(function(o) { return o.id === targetId; });
+                            if (found && stepNum > 0 && (!found.manualStep || stepNum > found.manualStep)) {
+                                found.manualStep = stepNum;
+                                found.stepTimes[stepNum] = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+                                triggerStepPushIfNeeded(found, stepNum);
+                                updated = true;
+                            }
+                        }
+                    }
+
+                    // Also handle text messages in courier group containing order ID
+                    const msgObj = upd.message || upd.channel_post;
+                    if (msgObj && msgObj.text) {
+                        const txt = msgObj.text.toLowerCase();
+                        state.orders.forEach(function(ord) {
+                            if (txt.includes(ord.id.toLowerCase())) {
+                                let newStep = 0;
+                                if (txt.includes('yetkazildi') || txt.includes('topshirildi')) newStep = 4;
+                                else if (txt.includes('yol') || txt.includes('chiqdi') || txt.includes('kuryer')) newStep = 3;
+                                else if (txt.includes('tayyor') || txt.includes('yuklan')) newStep = 2;
+
+                                if (newStep > (ord.manualStep || 1)) {
+                                    ord.manualStep = newStep;
+                                    ord.stepTimes[newStep] = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+                                    triggerStepPushIfNeeded(ord, newStep);
+                                    updated = true;
+                                }
+                            }
+                        });
+                    }
+                });
+
+                state.orders.forEach(function(ord) {
+                    const eff = computeEffectiveStep(ord);
+                    if (eff > (ord.statusStep || 1)) {
+                        ord.statusStep = eff;
+                        triggerStepPushIfNeeded(ord, eff);
+                        updated = true;
+                    }
+                });
+
+                if (updated) {
+                    saveOrders();
+                    renderTrackingView();
+                } else if (showNotification) {
+                    renderTrackingView();
+                    toast("Holat tekshirildi (eng so'nggi ma'lumot ko'rsatilmoqda)");
+                }
+            } catch (err) {
+                if (showNotification) {
+                    renderTrackingView();
+                    toast("Holat yangilandi");
+                }
+            }
+        }
+
+        function confirmCustomerReceived(orderId) {
+            const ord = state.orders.find(function(o) { return o.id === orderId; });
+            if (!ord) return;
+            ord.manualStep = 4;
+            ord.customerConfirmed = true;
+            ord.stepTimes[4] = new Date().toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+            triggerStepPushIfNeeded(ord, 4);
+            saveOrders();
+            renderTrackingView();
+        }
+
+        function selectOrderToTrack(orderId) {
+            state.activeOrderId = orderId;
+            renderTrackingView();
+        }
+
+        function searchCustomerOrder() {
+            const q = document.getElementById('track-search-input').value.trim().toLowerCase();
+            if (!q) {
+                toast("Buyurtma raqami yoki telefon kiriting");
+                return;
+            }
+            const found = state.orders.find(function(o) {
+                return o.id.toLowerCase().includes(q) || o.phone.replace(/\s+/g, '').includes(q.replace(/\s+/g, ''));
+            });
+            if (found) {
+                state.activeOrderId = found.id;
+                renderTrackingView();
+                toast("Buyurtma topildi: " + found.id);
+            } else {
+                toast("Ushbu raqam bo'yicha buyurtma topilmadi");
+            }
+        }
+
+        function renderTrackingView() {
+            const activeBox = document.getElementById('active-tracking-container');
+            const pastBox = document.getElementById('past-orders-container');
+            if (!activeBox) return;
+
+            if (state.orders.length === 0) {
+                activeBox.innerHTML =
+                    '<div class="bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-3">' +
+                        '<div class="w-16 h-16 rounded-full bg-sky-50 text-[#0f5c73] flex items-center justify-center mx-auto text-2xl">' +
+                            '<i class="fa-solid fa-box-open"></i>' +
+                        '</div>' +
+                        '<h3 class="text-lg font-black text-slate-900">Hozircha faol buyurtmalaringiz yo\'q</h3>' +
+                        '<p class="text-xs text-slate-500 max-w-sm mx-auto">Katalogdan kerakli suv hajmini tanlab buyurtma bering &mdash; shu yerda hamda telefon ekraningiz tepasida holatni jonli kuzatasiz.</p>' +
+                        '<button type="button" onclick="switchView(\'home\', \'catalog\')" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0f5c73] hover:bg-[#0b4658] text-white font-bold text-xs transition">' +
+                            '<i class="fa-solid fa-droplet"></i><span>Suv buyurtma qilish</span>' +
+                        '</button>' +
+                    '</div>';
+                pastBox.innerHTML = '';
+                return;
+            }
+
+            const order = state.orders.find(function(o) { return o.id === state.activeOrderId; }) || state.orders[0];
+            const currentStep = computeEffectiveStep(order);
+            order.statusStep = currentStep;
+
+            const steps = [
+                {
+                    num: 1,
+                    title: "Buyurtma qabul qilindi",
+                    desc: "Buyurtmangiz dispetcherlik xizmatiga uzatildi (" + (order.stepTimes[1] || "") + ")",
+                    icon: "fa-clipboard-check"
+                },
+                {
+                    num: 2,
+                    title: "Qadoqlanmoqda",
+                    desc: "Toza GISSAR idishlari " + order.carInfo + " avtomobiliga yuklanmoqda",
+                    icon: "fa-boxes-packing"
+                },
+                {
+                    num: 3,
+                    title: "Kuryer yo'lga chiqdi",
+                    desc: "Avtomobil: " + order.carInfo + " | Taxminiy yetib borish: 25 - 40 daqiqa",
+                    icon: "fa-truck-fast"
+                },
+                {
+                    num: 4,
+                    title: "Yetkazib berildi",
+                    desc: order.customerConfirmed ? "Mijoz tomonidan qabul qilindi" : "Buyurtma manzilingizga yetkazildi",
+                    icon: "fa-house-circle-check"
+                }
+            ];
+
+            let timelineHtml = '';
+            steps.forEach(function(st) {
+                const isDone = currentStep > st.num || (currentStep === 4 && st.num === 4);
+                const isCurrent = currentStep === st.num && currentStep < 4;
+
+                let badgeClass = "bg-slate-100 text-slate-400 border-slate-200";
+                let titleClass = "text-slate-400";
+                let pulseHtml = "";
+
+                if (isDone) {
+                    badgeClass = "bg-emerald-600 text-white border-emerald-600";
+                    titleClass = "text-slate-900";
+                } else if (isCurrent) {
+                    badgeClass = "bg-[#0f5c73] text-white border-[#0f5c73]";
+                    titleClass = "text-[#0f5c73]";
+                    pulseHtml = '<span class="absolute inset-0 rounded-full bg-[#0f5c73] animate-pulse-ring"></span>';
+                }
+
+                timelineHtml +=
+                    '<div class="flex items-start gap-3.5 relative">' +
+                        '<div class="relative w-9 h-9 rounded-full border-2 flex items-center justify-center shrink-0 text-xs ' + badgeClass + '">' +
+                            pulseHtml +
+                            '<i class="fa-solid ' + (isDone ? 'fa-check' : st.icon) + ' relative z-10"></i>' +
+                        '</div>' +
+                        '<div class="flex-1 pb-4 border-b border-slate-100 last:border-b-0">' +
+                            '<div class="flex items-center justify-between gap-2">' +
+                                '<h4 class="text-xs sm:text-sm font-black ' + titleClass + '">' + st.title + '</h4>' +
+                                (isCurrent ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-[#0f5c73]">Jarayonda</span>' : '') +
+                                (isDone ? '<span class="text-[10px] font-bold text-emerald-600">Bajarildi</span>' : '') +
+                            '</div>' +
+                            '<p class="text-[11px] sm:text-xs text-slate-500 mt-0.5">' + st.desc + '</p>' +
+                        '</div>' +
+                    '</div>';
+            });
+
+            activeBox.innerHTML =
+                '<div class="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200 shadow-sm space-y-5">' +
+                    '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">' +
+                        '<div>' +
+                            '<div class="flex items-center gap-2">' +
+                                '<span class="text-base sm:text-lg font-black text-slate-900">' + order.id + '</span>' +
+                                '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ' + (currentStep === 4 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800') + '">' +
+                                    (currentStep === 4 ? 'Yetkazib berildi' : 'Faol buyurtma') +
+                                '</span>' +
+                            '</div>' +
+                            '<p class="text-[11px] text-slate-400 mt-0.5">Rasmiylashtirilgan vaqt: ' + order.createdAt + '</p>' +
+                        '</div>' +
+                        '<button type="button" onclick="syncStatusFromTelegram(true)" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0f5c73] font-extrabold text-xs border border-sky-200 flex items-center gap-1.5 transition active:scale-95">' +
+                            '<i class="fa-solid fa-rotate"></i><span>Holatni yangilash</span>' +
+                        '</button>' +
+                    '</div>' +
+
+                    '<div class="space-y-3 pt-1">' + timelineHtml + '</div>' +
+
+                    '<div class="bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-200 space-y-2 text-xs">' +
+                        '<div class="flex justify-between gap-2"><span class="text-slate-500">Transport:</span><span class="font-extrabold text-slate-900">' + order.tariffLabel + '</span></div>' +
+                        '<div class="flex justify-between gap-2"><span class="text-slate-500">Manzil:</span><span class="font-bold text-slate-800 text-right">' + order.address + '</span></div>' +
+                        '<div class="flex justify-between gap-2"><span class="text-slate-500">Tarkibi:</span><span class="font-bold text-slate-800 text-right">' + order.lines.join(', ') + '</span></div>' +
+                        '<div class="flex justify-between gap-2"><span class="text-slate-500">To\'lov turi:</span><span class="font-bold text-slate-800">' + order.payMethod + '</span></div>' +
+                        '<div class="pt-2 border-t border-slate-200 flex justify-between items-center"><span class="font-extrabold text-slate-700">Jami summa:</span><span class="text-base font-black text-[#0f5c73]">' + fmt(order.total) + '</span></div>' +
+                    '</div>' +
+
+                    '<div class="flex flex-col sm:flex-row gap-2">' +
+                        '<a href="tel:+998974879977" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">' +
+                            '<i class="fa-solid fa-phone text-[#0f5c73]"></i><span>Operator: +998 97 487 99 77</span>' +
+                        '</a>' +
+                        '<a href="https://t.me/gissar_admin" target="_blank" class="flex-1 py-2.5 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-extrabold text-xs border border-sky-200 flex items-center justify-center gap-1.5 transition">' +
+                            '<i class="fa-brands fa-telegram"></i><span>Telegram: @gissar_admin</span>' +
+                        '</a>' +
+                    '</div>' +
+
+                    (!order.customerConfirmed ?
+                        '<button type="button" onclick="confirmCustomerReceived(\'' + order.id + '\')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">' +
+                            '<i class="fa-solid fa-check-double"></i><span>Buyurtmani qabul qildim</span>' +
+                        '</button>' : ''
+                    ) +
+                '</div>';
+
+            if (state.orders.length > 1) {
+                let listHtml = '<h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 pt-2">Barcha buyurtmalaringiz (' + state.orders.length + ')</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">';
+                state.orders.forEach(function(item) {
+                    const isSel = item.id === order.id;
+                    listHtml +=
+                        '<button type="button" onclick="selectOrderToTrack(\'' + item.id + '\')" class="text-left p-3 rounded-2xl border transition ' + (isSel ? 'border-[#0f5c73] bg-sky-50/50' : 'border-slate-200 bg-white hover:bg-slate-50') + '">' +
+                            '<div class="flex items-center justify-between">' +
+                                '<span class="font-black text-xs text-slate-900">' + item.id + '</span>' +
+                                '<span class="text-[11px] font-extrabold text-[#0f5c73]">' + fmt(item.total) + '</span>' +
+                            '</div>' +
+                            '<p class="text-[11px] text-slate-500 truncate mt-1">' + item.lines.join(', ') + '</p>' +
+                        '</button>';
+                });
+                listHtml += '</div>';
+                pastBox.innerHTML = listHtml;
+            } else {
+                pastBox.innerHTML = '';
+            }
+        }
+
+        window.addEventListener('resize', drawHeroCanvas);
+
+        window.onload = function() {
+            drawHeroCanvas();
+            initRealBottleVisuals();
+            initMap();
+            recalcTotal();
+            loadOrders();
+            registerInlineServiceWorker();
+            updatePushUIState();
+            syncStatusFromTelegram(false);
+
+            statusPollTimer = setInterval(function() {
+                const hasActive = state.orders.some(function(o) { return (o.manualStep || o.statusStep || 1) < 4; });
+                if (hasActive) {
+                    syncStatusFromTelegram(false);
+                }
+            }, 15000);
+        };
+    </script>
+</body>
+</html>
